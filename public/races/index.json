@@ -1,10 +1,194 @@
 [
   {
+    "id": "2024-chinese",
+    "session": 9673,
+    "name": "Chinese Grand Prix",
+    "year": 2024,
+    "circuit": "Shanghai",
+    "bytes": 1244103
+  },
+  {
+    "id": "2024-abu-dhabi",
+    "session": 9662,
+    "name": "Abu Dhabi Grand Prix",
+    "year": 2024,
+    "circuit": "Yas Marina Circuit",
+    "bytes": 1085631
+  },
+  {
+    "id": "2024-qatar",
+    "session": 9655,
+    "name": "Qatar Grand Prix",
+    "year": 2024,
+    "circuit": "Lusail",
+    "bytes": 1035857
+  },
+  {
+    "id": "2024-las-vegas",
+    "session": 9644,
+    "name": "Las Vegas Grand Prix",
+    "year": 2024,
+    "circuit": "Las Vegas",
+    "bytes": 1014793
+  },
+  {
+    "id": "2024-sao-paulo",
+    "session": 9636,
+    "name": "São Paulo Grand Prix",
+    "year": 2024,
+    "circuit": "Interlagos",
+    "bytes": 1151137
+  },
+  {
+    "id": "2024-mexico-city",
+    "session": 9625,
+    "name": "Mexico City Grand Prix",
+    "year": 2024,
+    "circuit": "Mexico City",
+    "bytes": 1159497
+  },
+  {
+    "id": "2024-united-states",
+    "session": 9617,
+    "name": "United States Grand Prix",
+    "year": 2024,
+    "circuit": "Austin",
+    "bytes": 1210102
+  },
+  {
+    "id": "2024-singapore",
+    "session": 9606,
+    "name": "Singapore Grand Prix",
+    "year": 2024,
+    "circuit": "Singapore",
+    "bytes": 1289612
+  },
+  {
+    "id": "2024-azerbaijan",
+    "session": 9598,
+    "name": "Azerbaijan Grand Prix",
+    "year": 2024,
+    "circuit": "Baku",
+    "bytes": 1210207
+  },
+  {
+    "id": "2024-italian",
+    "session": 9590,
+    "name": "Italian Grand Prix",
+    "year": 2024,
+    "circuit": "Monza",
+    "bytes": 979647
+  },
+  {
+    "id": "2024-dutch",
+    "session": 9582,
+    "name": "Dutch Grand Prix",
+    "year": 2024,
+    "circuit": "Zandvoort",
+    "bytes": 1261038
+  },
+  {
+    "id": "2024-belgian",
+    "session": 9574,
+    "name": "Belgian Grand Prix",
+    "year": 2024,
+    "circuit": "Spa-Francorchamps",
+    "bytes": 1072649
+  },
+  {
+    "id": "2024-hungarian",
+    "session": 9566,
+    "name": "Hungarian Grand Prix",
+    "year": 2024,
+    "circuit": "Hungaroring",
+    "bytes": 1272738
+  },
+  {
+    "id": "2024-british",
+    "session": 9558,
+    "name": "British Grand Prix",
+    "year": 2024,
+    "circuit": "Silverstone",
+    "bytes": 1069488
+  },
+  {
+    "id": "2024-austrian",
+    "session": 9550,
+    "name": "Austrian Grand Prix",
+    "year": 2024,
+    "circuit": "Spielberg",
+    "bytes": 1151435
+  },
+  {
+    "id": "2024-spanish",
+    "session": 9539,
+    "name": "Spanish Grand Prix",
+    "year": 2024,
+    "circuit": "Catalunya",
+    "bytes": 1209702
+  },
+  {
     "id": "2024-canadian",
     "session": 9531,
     "name": "Canadian Grand Prix",
     "year": 2024,
     "circuit": "Montreal",
     "bytes": 1245583
+  },
+  {
+    "id": "2024-monaco",
+    "session": 9523,
+    "name": "Monaco Grand Prix",
+    "year": 2024,
+    "circuit": "Monte Carlo",
+    "bytes": 1069443
+  },
+  {
+    "id": "2024-emilia-romagna",
+    "session": 9515,
+    "name": "Emilia Romagna Grand Prix",
+    "year": 2024,
+    "circuit": "Imola",
+    "bytes": 1147047
+  },
+  {
+    "id": "2024-miami",
+    "session": 9507,
+    "name": "Miami Grand Prix",
+    "year": 2024,
+    "circuit": "Miami",
+    "bytes": 1204032
+  },
+  {
+    "id": "2024-japanese",
+    "session": 9496,
+    "name": "Japanese Grand Prix",
+    "year": 2024,
+    "circuit": "Suzuka",
+    "bytes": 1016214
+  },
+  {
+    "id": "2024-australian",
+    "session": 9488,
+    "name": "Australian Grand Prix",
+    "year": 2024,
+    "circuit": "Melbourne",
+    "bytes": 977297
+  },
+  {
+    "id": "2024-saudi-arabian",
+    "session": 9480,
+    "name": "Saudi Arabian Grand Prix",
+    "year": 2024,
+    "circuit": "Jeddah",
+    "bytes": 1025929
+  },
+  {
+    "id": "2024-bahrain",
+    "session": 9472,
+    "name": "Bahrain Grand Prix",
+    "year": 2024,
+    "circuit": "Sakhir",
+    "bytes": 1245832
   }
 ]
