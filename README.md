@@ -85,6 +85,8 @@ The last step alone cut main-thread work by about 40%.
 
 - OpenF1 sends a leader's gap, or "+1 lap", only when it changes, while gaps in seconds refresh every few seconds. The first kind is held until the next reading. The second disappears after 30 seconds without one.
 - A lapped car has no gap in seconds, so the comparison line breaks there.
+- Every gap is measured to the leader. When the lead changes, one driver's last reading can still belong to the old leader. The comparison leaves those few seconds out, because mixing two leaders gave jumps of 20 seconds.
+- After a red flag on lap 1, OpenF1 gives the restart as the start of lap 1. The build takes the first start from race control, so Monaco and Japan 2024 begin where they really began.
 - OpenF1 doesn't mark retirements directly. A driver counts as retired when their last lap has no lap time, from the moment the car stops for good.
 
 Unofficial fan project, not associated with Formula 1. Data from [OpenF1](https://openf1.org).

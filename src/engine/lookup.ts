@@ -55,6 +55,11 @@ export function hasRetired(driver: Driver, time: number): boolean {
   return driver.retiredAt !== null && time >= driver.retiredAt
 }
 
+/** When the race goes on, if it is stopped at this moment. */
+export function restartAfter(race: Race, time: number): number | null {
+  return race.periods.find(({ kind, from, to }) => kind === 'red-flag' && time >= from && time < to)?.to ?? null
+}
+
 // When periods overlap, the one that affects the race most is shown.
 const SEVERITY: Period['kind'][] = ['red-flag', 'safety-car', 'virtual-safety-car', 'yellow-flag']
 

@@ -74,6 +74,8 @@ export interface RaceEntry {
   circuit: string
   /** Download size. */
   bytes: number
+  /** Which version of the build script made it. The first version left this out. */
+  build?: number
 }
 
 /** Car positions on one shared clock. Car `c` at sample `i` is at index c * sampleCount + i. */

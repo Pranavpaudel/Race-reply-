@@ -20,6 +20,11 @@ const OUTPUT_DIR = join('public', 'races')
 const INDEX_FILE = join(OUTPUT_DIR, 'index.json')
 // OpenF1 can still be correcting a race on the day itself.
 const SETTLE_MS = 24 * 60 * 60_000
+const BUILD = 2
+// Version 1 began these two at the restart, because lap 1 was stopped: Japan and Monaco 2024.
+// A season run makes them again, once.
+const NEEDS_BUILD = new Map([[9496, 2], [9523, 2]])
+const isCurrent = ({ session, build = 1 }: RaceEntry) => build >= (NEEDS_BUILD.get(session) ?? 1)
 const kb = (bytes: number) => `${Math.round(bytes / 1024)} KB`
 
 async function racesIn(year: string | number): Promise<RawSession[]> {
@@ -67,7 +72,7 @@ async function build(session: number): Promise<RaceEntry> {
   await writeFile(join(OUTPUT_DIR, id, 'race.json'), json)
   await writeFile(join(OUTPUT_DIR, id, 'positions.bin'), compressed)
   console.log(`\n${race.year} ${race.name}: ${race.totalLaps} laps, ${race.drivers.length} drivers, ${kb(bytes)}, ${(missing * 100).toFixed(1)}% of positions missing\n`)
-  return { id, session, name: race.name, year: race.year, circuit: race.circuit, bytes }
+  return { id, session, name: race.name, year: race.year, circuit: race.circuit, bytes, build: BUILD }
 }
 
 const wanted = process.argv.slice(2)
@@ -85,7 +90,7 @@ const skip = (name: string, error: unknown) => {
 
 for (const name of wanted) {
   console.log(`\n=== ${name} ===`)
-  const built = new Set((await readIndex()).map((entry) => entry.session))
+  const built = new Set((await readIndex()).filter(isCurrent).map((entry) => entry.session))
   const sessions = await findSessions(name, built).catch((error: unknown) => {
     skip(name, error)
     return []

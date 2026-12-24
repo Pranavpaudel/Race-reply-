@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { fetchRows } from './openf1.ts'
+import { findLightsOut } from './shape-race.ts'
 
 // Only the OpenF1 fields the build reads.
 export interface RawSession { session_key: number; country_name: string; location: string; meeting_key: number; circuit_short_name: string; year: number; session_name: string; date_start: string; date_end: string; is_cancelled?: boolean }
@@ -55,7 +56,7 @@ export async function fetchRace(sessionKey: number): Promise<RawRace> {
     .filter((lap) => lap.date_start !== null)
     .map((lap) => ({ start: Date.parse(lap.date_start!), length: (lap.lap_duration ?? 0) * 1000 }))
   if (lapTimes.length === 0) throw new Error('This race has no timed laps')
-  const from = Math.min(...lapTimes.map((lap) => lap.start)) - MARGIN_MS
+  const from = findLightsOut(laps, raceControl) - MARGIN_MS
   const to = Math.max(...lapTimes.map((lap) => lap.start + lap.length)) + MARGIN_MS
 
   const locations = new Map<number, RawLocation[]>()

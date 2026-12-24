@@ -1,7 +1,7 @@
 import { memo, useMemo, type PointerEvent } from 'react'
 import type { Race } from '../data/types.ts'
 import type { RaceClock } from '../engine/clock.ts'
-import { headToHead, type GapPoint } from '../engine/headToHead.ts'
+import { headToHead, leaderChanges, type GapPoint } from '../engine/headToHead.ts'
 import { lastAtOrBefore } from '../engine/lookup.ts'
 import { useViewTime } from '../engine/useClock.ts'
 import styles from './Compare.module.css'
@@ -20,7 +20,7 @@ export function Compare({ race, clock, selected, rival, onSelect, onRival }: Pro
   const driver = race.drivers[selected]!
   const other = race.drivers[rival]!
   const chart = useMemo(() => {
-    const points = headToHead(driver, other, race.lightsOut)
+    const points = headToHead(driver, other, race.lightsOut, leaderChanges(race))
     return { points, times: points.map((point) => point.time), ...pickScale(points) }
   }, [driver, other, race])
 
@@ -147,16 +147,19 @@ function pickScale(points: GapPoint[]): Scale {
   return { top, bottom, ticks }
 }
 
+// A pit stop can leave a minute without readings. The line is joined across that, and a longer hole stays open.
+const LONGEST_JOIN_SECONDS = 60
+
 function drawLine(points: GapPoint[], duration: number, top: number, bottom: number): string {
   let path = ''
-  let drawing = false
+  let drawnUntil = -Infinity
   for (const { time, lead } of points) {
     if (lead !== null) {
       const x = (time / duration) * 100
       const y = ((top - lead) / (top - bottom)) * 100
-      path += `${drawing ? 'L' : 'M'}${x.toFixed(3)} ${y.toFixed(2)}`
+      path += `${time - drawnUntil <= LONGEST_JOIN_SECONDS ? 'L' : 'M'}${x.toFixed(3)} ${y.toFixed(2)}`
+      drawnUntil = time
     }
-    drawing = lead !== null
   }
   return path
 }

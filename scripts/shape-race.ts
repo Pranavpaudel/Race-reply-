@@ -1,6 +1,6 @@
 import { MISSING } from '../src/data/binary.ts'
 import type { Compound, Driver, Period, PeriodKind, Positions, Race } from '../src/data/types.ts'
-import type { RawLap, RawLocation, RawRace, RawRaceControl } from './fetch-race.ts'
+import type { RawLap, RawLocation, RawRace, RawRaceControl, RawStint } from './fetch-race.ts'
 
 const STEP_MS = 250
 const SECONDS_BEFORE_START = 10
@@ -19,11 +19,10 @@ export function shapeRace(raw: RawRace): { race: Race; positions: Positions } {
   const lapsOf = (number: number) =>
     raw.laps
       .filter((lap) => lap.driver_number === number && lap.date_start !== null)
+      .map((lap) => (lap.lap_number === 1 ? { ...lap, date_start: new Date(lightsOutMs).toISOString() } : lap))
       .sort((a, b) => a.lap_number - b.lap_number)
 
-  const lightsOutMs = Math.min(
-    ...raw.laps.filter((lap) => lap.lap_number === 1 && lap.date_start).map((lap) => Date.parse(lap.date_start!)),
-  )
+  const lightsOutMs = findLightsOut(raw.laps, raw.raceControl)
   const originMs = lightsOutMs - SECONDS_BEFORE_START * 1000
   const secondsAt = (date: string) => round((Date.parse(date) - originMs) / 1000, 2)
 
@@ -62,8 +61,7 @@ export function shapeRace(raw: RawRace): { race: Race; positions: Positions } {
       lapStarts,
       finishedAt: finished ? round(lapStarts.at(-1)! + lastLap.lap_duration!, 2) : null,
       retiredAt: finished ? null : findStop(positions, car, lapStarts.at(-1) ?? 0),
-      stints: own(raw.stints)
-        .sort((a, b) => a.stint_number - b.stint_number)
+      stints: spreadStints(own(raw.stints))
         .map((stint) => ({
           compound: (COMPOUNDS.includes(stint.compound ?? '') ? stint.compound : 'UNKNOWN') as Compound,
           fromLap: stint.lap_start,
@@ -89,6 +87,41 @@ export function shapeRace(raw: RawRace): { race: Race; positions: Positions } {
     track: buildTrack(raw),
   }
   return { race, positions }
+}
+
+const isStart = (row: RawRaceControl) => row.category === 'SessionStatus' && row.message === 'SESSION STARTED'
+
+/**
+ * When the race began. After a red flag on lap 1 the source gives the restart as
+ * the start of lap 1, so race control's first start counts when a red flag followed it.
+ */
+export function findLightsOut(laps: RawLap[], raceControl: RawRaceControl[]): number {
+  const lapOne = Math.min(
+    ...laps.filter((lap) => lap.lap_number === 1 && lap.date_start).map((lap) => Date.parse(lap.date_start!)),
+  )
+  const started = Math.min(...raceControl.filter(isStart).map((row) => Date.parse(row.date)))
+  const wasStopped = raceControl.some((row) => {
+    const time = Date.parse(row.date)
+    return row.flag === 'RED' && time > started && time < lapOne
+  })
+  return wasStopped ? started : lapOne
+}
+
+/**
+ * In order. Tyres changed while lap 1 was stopped are listed as a stint that ends
+ * before it begins. It gets lap 1, and the new tyres begin on lap 2.
+ */
+export function spreadStints(stints: RawStint[]): RawStint[] {
+  const sorted = [...stints].sort((a, b) => a.stint_number - b.stint_number)
+  return sorted.map((stint, index) => {
+    const before = sorted[index - 1]
+    const wasEmpty = before !== undefined && before.lap_end < before.lap_start && before.lap_start === stint.lap_start
+    return {
+      ...stint,
+      lap_start: wasEmpty ? stint.lap_start + 1 : stint.lap_start,
+      lap_end: Math.max(stint.lap_start, stint.lap_end),
+    }
+  })
 }
 
 /** Puts every car on the same clock, so one index means the same moment for all of them. */
@@ -192,7 +225,7 @@ function buildOrder(raw: RawRace, secondsAt: (date: string) => number, duration:
 }
 
 /** Turns race control's "started" and "cleared" messages into periods with two ends. */
-function buildPeriods(messages: RawRaceControl[], secondsAt: (date: string) => number, duration: number): Period[] {
+export function buildPeriods(messages: RawRaceControl[], secondsAt: (date: string) => number, duration: number): Period[] {
   const open = new Map<string, { kind: PeriodKind; from: number }>()
   const periods: Period[] = []
   const start = (key: string, kind: PeriodKind, from: number) => {
@@ -204,8 +237,12 @@ function buildPeriods(messages: RawRaceControl[], secondsAt: (date: string) => n
     open.delete(key)
   }
 
-  for (const row of [...messages].sort((a, b) => Date.parse(a.date) - Date.parse(b.date))) {
+  const rows = [...messages].sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
+  for (const [index, row] of rows.entries()) {
     const time = secondsAt(row.date)
+    // The track is cleared long before a stopped race goes on, so the restart ends a red flag.
+    const willRestart = rows.slice(index + 1).some(isStart)
+    if (isStart(row)) end('red', time)
     if (row.category === 'SafetyCar') {
       const virtual = row.message.includes('VIRTUAL') || row.message.includes('VSC')
       const key = virtual ? 'vsc' : 'sc'
@@ -216,12 +253,12 @@ function buildPeriods(messages: RawRaceControl[], secondsAt: (date: string) => n
       end('vsc', time)
       start('red', 'red-flag', time)
     }
-    if (row.flag === 'GREEN') end('red', time)
+    if (row.flag === 'GREEN' && !willRestart) end('red', time)
     if (row.flag === 'YELLOW' || row.flag === 'DOUBLE YELLOW') start(`sector ${row.sector}`, 'yellow-flag', time)
     if (row.flag === 'CLEAR' && row.scope === 'Sector') end(`sector ${row.sector}`, time)
     // "Safety car in this lap" is only a warning. Racing resumes when the track is clear.
     if ((row.flag === 'CLEAR' && row.scope === 'Track') || row.flag === 'CHEQUERED') {
-      for (const key of [...open.keys()]) end(key, time)
+      for (const key of [...open.keys()]) if (key !== 'red' || !willRestart) end(key, time)
     }
   }
   for (const key of [...open.keys()]) end(key, duration)

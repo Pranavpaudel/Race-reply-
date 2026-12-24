@@ -2,10 +2,14 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import type { RaceData } from '../data/loadRace.ts'
 import type { RaceClock } from '../engine/clock.ts'
 import { startFrameLoop } from '../engine/frameLoop.ts'
-import { usePlaying } from '../engine/useClock.ts'
+import { restartAfter } from '../engine/lookup.ts'
+import { useAtViewTime, usePlaying } from '../engine/useClock.ts'
 import { useReducedMotion } from '../engine/useReducedMotion.ts'
 import styles from './TrackPanel.module.css'
 import { TrackRenderer } from './TrackRenderer.ts'
+
+// The replay picks up again a few seconds before the cars do.
+const BEFORE_RESTART = 5
 
 interface Props {
   data: RaceData
@@ -22,6 +26,7 @@ export function TrackPanel({ data, clock, selected, rival, following, onFollow, 
   const rendererRef = useRef<TrackRenderer>(null)
   const reducedMotion = useReducedMotion()
   const playing = usePlaying(clock)
+  const restart = useAtViewTime(clock, (time) => restartAfter(data.race, time + BEFORE_RESTART))
   const [started, setStarted] = useState(false)
   if (playing && !started) setStarted(true)
 
@@ -94,6 +99,11 @@ export function TrackPanel({ data, clock, selected, rival, following, onFollow, 
       >
         {following ? 'Show whole track' : `Follow ${code}`}
       </button>
+      {started && restart !== null && (
+        <button type="button" className={styles.skip} onClick={() => clock.seek(restart - BEFORE_RESTART)}>
+          Skip to the restart
+        </button>
+      )}
       {!started && (
         <button type="button" className={styles.play} onClick={() => clock.play()}>
           <svg viewBox="0 0 24 24" aria-hidden="true">

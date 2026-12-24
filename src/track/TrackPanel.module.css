@@ -55,6 +55,26 @@
   fill: currentColor;
 }
 
+/* A red flag can last 40 minutes with nothing moving. */
+.skip {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  translate: -50% 0;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--text);
+  color: var(--background);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.skip:hover {
+  background: #fff;
+}
+
 @media (max-width: 960px) {
   .view {
     top: 8px;
