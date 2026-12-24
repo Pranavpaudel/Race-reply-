@@ -1,0 +1,119 @@
+/* Panels are regions of one surface, divided by single lines rather than boxed. */
+.screen {
+  height: 100dvh;
+  min-height: 680px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.main {
+  min-height: 0;
+  display: grid;
+  grid-template:
+    'board track track' minmax(0, 1fr)
+    'board strategy compare' clamp(252px, 34dvh, 340px)
+    'timeline timeline timeline' auto
+    / 292px minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.main > section {
+  /* A change inside one panel never makes the browser lay out the others. */
+  contain: layout paint style;
+}
+
+.main > :nth-child(1) {
+  grid-area: track;
+}
+
+.main > :nth-child(2) {
+  grid-area: timeline;
+  border-top: 1px solid var(--line);
+}
+
+.main > :nth-child(4) {
+  grid-area: board;
+  border-right: 1px solid var(--line);
+}
+
+.main > :nth-child(5) {
+  grid-area: strategy;
+  border-top: 1px solid var(--line);
+}
+
+.main > :nth-child(6) {
+  grid-area: compare;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.tabs {
+  display: none;
+}
+
+.footer {
+  padding: 5px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 960px) {
+  .screen {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .main > :nth-child(n) {
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .main > :nth-child(1) {
+    height: clamp(230px, 40dvh, 420px);
+  }
+
+  .main > .tabs {
+    display: flex;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tabs button {
+    flex: 1;
+    min-height: 44px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--muted);
+  }
+
+  .tabs button[aria-pressed='true'] {
+    border-color: var(--text);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .tabs button:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .main:not([data-tab='Leaderboard']) > :nth-child(4),
+  .main:not([data-tab='Strategy']) > :nth-child(5),
+  .main:not([data-tab='Compare']) > :nth-child(6) {
+    display: none;
+  }
+
+  .main > :nth-child(5),
+  .main > :nth-child(6) {
+    border-top: 0;
+  }
+
+  .main > :nth-child(6) {
+    height: 320px;
+  }
+}

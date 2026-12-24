@@ -1,0 +1,98 @@
+.panel {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.table {
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+  /* Column widths don't depend on the text, so a new gap can't resize the table. */
+  table-layout: fixed;
+}
+
+.table thead th {
+  height: 30px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.table abbr {
+  text-decoration: none;
+}
+
+.table th,
+.table td {
+  padding: 0 8px;
+  text-align: left;
+}
+
+.table th:nth-child(1),
+.table td:nth-child(1) {
+  width: 44px;
+  text-align: right;
+}
+
+.table th:nth-child(2) {
+  width: 78px;
+}
+
+.table th:nth-child(3),
+.table td:nth-child(3) {
+  text-align: right;
+}
+
+.table th:nth-child(4),
+.table td:nth-child(4) {
+  width: 56px;
+  padding-right: 14px;
+  text-align: right;
+}
+
+.table tbody tr {
+  height: 25px;
+  background: var(--background);
+  cursor: pointer;
+}
+
+.table tbody tr:hover {
+  background: var(--raised);
+}
+
+.table tbody tr[data-selected='true'] {
+  background: var(--line);
+}
+
+.table tbody td:first-child {
+  color: var(--muted);
+}
+
+.table tbody tr[data-retired='true'] {
+  color: var(--muted);
+}
+
+.table button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+}
+
+.team {
+  width: 4px;
+  height: 16px;
+}
+
+@media (max-width: 960px) {
+  .table tbody tr {
+    height: 40px;
+  }
+
+  .table button {
+    min-height: 40px;
+  }
+}

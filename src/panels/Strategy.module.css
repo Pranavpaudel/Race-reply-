@@ -1,0 +1,128 @@
+.panel {
+  --code-width: 38px;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 8px 16px 8px 12px;
+}
+
+.chart {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 4px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.row[data-selected='true'] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.code {
+  width: var(--code-width);
+}
+
+.bar {
+  position: relative;
+  flex: 1;
+  height: calc(100% - 2px);
+}
+
+.stint {
+  position: absolute;
+  inset-block: 0;
+  overflow: hidden;
+  /* The background-coloured edge keeps two stints on the same tyre apart. */
+  border-right: 2px solid var(--background);
+  /* Laps still to come are a dark tint, and fill with the full colour as they are driven. */
+  background: color-mix(in srgb, var(--tyre) 32%, var(--background));
+}
+
+.done {
+  position: absolute;
+  inset: 0;
+  width: clamp(0%, var(--done) * 100%, 100%);
+  background: var(--tyre);
+}
+
+.letter {
+  position: absolute;
+  inset-block: 0;
+  left: 4px;
+  display: flex;
+  align-items: center;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* On the first lap of a stint the fill is still narrower than the letter. */
+.stint[data-started='true'] .done {
+  min-width: 14px;
+}
+
+.stint[data-started='true'] .letter {
+  color: var(--background);
+}
+
+.plot {
+  position: absolute;
+  inset: 0 0 0 var(--code-width);
+  pointer-events: none;
+}
+
+.now {
+  position: absolute;
+  inset-block: -2px;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--text);
+  border: solid var(--background);
+  border-width: 0 1px;
+}
+
+.lap {
+  position: absolute;
+  bottom: 100%;
+  /* Follows the line, but stops short of the panel title and the right edge. */
+  left: clamp(72px, var(--at), calc(100% - 20px));
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .panel {
+    height: 480px;
+    padding: 12px;
+  }
+
+  .row {
+    font-size: 13px;
+  }
+
+  .letter {
+    font-size: 12px;
+  }
+}

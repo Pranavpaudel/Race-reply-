@@ -1,0 +1,59 @@
+:root {
+  color-scheme: dark;
+  --background: #0e1116;
+  --raised: #171c24;
+  --line: #2a313c;
+  --control-line: #6b7686;
+  --text: #e6eaf0;
+  --muted: #98a3b3;
+
+  --soft: #ff5a52;
+  --medium: #ffd12e;
+  --hard: #f2f4f7;
+  --intermediate: #43c463;
+  --wet: #4f9dff;
+  --unknown: #98a3b3;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 400 15px/1.35 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+button,
+select,
+input {
+  font: inherit;
+  font-variant-numeric: inherit;
+  color: inherit;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
