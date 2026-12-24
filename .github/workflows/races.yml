@@ -1,0 +1,45 @@
+name: Add races
+
+# Prepares races on GitHub's computers and saves them to the repository.
+on:
+  workflow_dispatch:
+    inputs:
+      season:
+        description: Season to add (races already here are left out)
+        type: choice
+        default: '2024'
+        options: ['2023', '2024', '2025', '2026']
+  schedule:
+    # Every Tuesday, pick up the weekend's race.
+    - cron: '23 5 * * 2'
+
+permissions:
+  contents: write
+
+# Two runs at once would share one request limit and overwrite each other's list.
+concurrency: races
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Stops before the job's own limit, so the finished races still get saved.
+      - run: timeout 320m npm run build-race -- "$RACES" || [ $? -eq 124 ]
+        env:
+          RACES: ${{ inputs.season || 'latest' }}
+      - name: Save the new races
+        run: |
+          git add public/races
+          git diff --cached --quiet && echo "Nothing new" && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add races"
+          git pull --rebase
+          git push
