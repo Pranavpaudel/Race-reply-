@@ -141,7 +141,8 @@
     "name": "Monaco Grand Prix",
     "year": 2024,
     "circuit": "Monte Carlo",
-    "bytes": 1069443
+    "bytes": 1121059,
+    "build": 2
   },
   {
     "id": "2024-emilia-romagna",
@@ -165,7 +166,8 @@
     "name": "Japanese Grand Prix",
     "year": 2024,
     "circuit": "Suzuka",
-    "bytes": 1016214
+    "bytes": 1072504,
+    "build": 2
   },
   {
     "id": "2024-australian",
